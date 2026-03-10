@@ -1,0 +1,25 @@
+name: Pull Docker Image
+
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: 'Docker image to pull'
+        required: true
+        default: 'soulter/astrbot:latest'
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull image
+        run: docker pull ${{ github.event.inputs.image }}
+      
+      - name: Save image
+        run: docker save ${{ github.event.inputs.image }} | gzip > image.tar.gz
+      
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-image
+          path: image.tar.gz
